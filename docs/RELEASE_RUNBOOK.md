@@ -39,3 +39,10 @@ Keep a case ID, commit version, locale, device category, expected and observed r
 Start with one verified scheme, one subject and a small consented student group. Name a review owner and a rollback owner. Collect weekly feedback on missing material, incorrect citations, OCR edits and confusing flows through a private channel. Triage factual or privacy issues before adding features. Compare against the prior build on the same permission-cleared evaluation cases; do not treat generated answers as new official content. Expand to additional branches and programs only when their source and approval workflow is verified. Pause if a false citation or unauthorized disclosure cannot be contained promptly.
 
 **Do not mark launch, acceptance or pilot complete without recorded evidence.** Draft release code and reproducible checks are deliverables, not production sign-off.
+
+
+## Keeping stacked pull requests mergeable
+
+- Keep an implementation PR pointed at its prerequisite branch while that prerequisite is still under review. Once it lands, check which commits and file changes already reached the default branch. Incorporate the current default branch into the remaining feature branch, retarget the PR, and rerun CI on the new candidate. Do not merge the child into an already-merged prerequisite.
+- Before a merge, commit or otherwise preserve local changes, fetch the exact current target, then use a clean worktree or `git merge-tree --write-tree HEAD origin/main` to check the prospective merge without altering either branch. If both branches edit the same lines, resolve the specific changes together and review the resulting diff; never blindly prefer one entire side.
+- Treat a file conflict and a failing check as separate blockers. Review only the remaining feature diff, and require the verification checks to pass on that exact head before merging. Feature-branch sync is not approval to merge or deploy.

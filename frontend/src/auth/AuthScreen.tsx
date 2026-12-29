@@ -11,7 +11,14 @@ import {
   Mail,
   ShieldCheck,
 } from 'lucide-react'
-import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  type FormEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { adminText } from '../admin/strings'
 import { Button, Skeleton } from '../ui'
@@ -101,7 +108,8 @@ function AuthForm({
   const working = useRef(false)
   const mounted = useRef(false)
   const form = useRef<HTMLFormElement>(null)
-  useEffect(() => {
+  // Set and clear this before input events or an old request can affect the new route.
+  useLayoutEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
