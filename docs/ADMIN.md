@@ -4,7 +4,7 @@
 
 A verified admin can browse the private inventory, add or correct catalog metadata, attach an approved syllabus source, edit units and topics on eligible drafts, and inspect catalog audit events. The student selector continues to show published material only.
 
-The development pilot has two private references. AL-502 Database Management Systems prioritizes Unit II. AL-501 Operating Systems is the second subject. Neither draft has an approved document revision attached. See [file operations](STORAGE.md) and the [review and publication guide](REVIEW.md). The first Module 22 screen covers [signed-in PDF intake](#upload-from-the-website). The remaining catalog and review controls still use the documented APIs.
+The development pilot has two private references. AL-502 Database Management Systems prioritizes Unit II. AL-501 Operating Systems is the second subject. Neither draft has an approved document revision attached. See [file operations](STORAGE.md) and the [review and publication guide](REVIEW.md). Module 22 covers [signed-in PDF intake](#upload-from-the-website) and [staff review and publication](REVIEW.md#staff-workspace). Published outlines are unchanged unless a separate release administrator explicitly approves publication. Advanced catalog and review operations remain available through the documented APIs.
 
 ## Upload from the website
 

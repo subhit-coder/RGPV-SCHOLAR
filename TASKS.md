@@ -240,3 +240,20 @@ The live check found that the built-in sender cannot deliver to a student outsid
 - [ ] 28 · Staging and separately approved production deployment
 - [ ] 29 · User acceptance testing
 - [ ] 30 · Pilot feedback and improvements
+
+## Draft release verification status
+
+The checklist above tracks accepted milestones, not code presence. This draft makes the following distinction:
+
+| Module | Draft implementation | Evidence still required |
+| --- | --- | --- |
+| 21 · Student study tools | PYQ and Photo Solver exist and are covered by isolated browser tests. | Official, permission-cleared content and real-device evaluation. |
+| 22 · Staff interface | Separate single-account intake, staff queue, verified PDF download, page review, exam approval, limited outline preparation and explicit release controls. | Named staff, configured Storage, an authorized original and a staged upload-to-publication rehearsal. Advanced revision/grouping and catalog creation still use the documented APIs. |
+| 23 · Integrated tests/evaluation | Reproducible offline contracts and a strict real evidence gate. | Consent-based real-phone and multilingual evidence against the exact staged candidate. |
+| 24 · Security | Hosted configuration fails closed; private request data stays out of the new aggregate monitoring; security runbook records launch blockers. | Parser sandbox and malware pipeline evidence, retention/restore rehearsal, and separate staff sign-off. |
+| 25 · Performance/monitoring | Per-process bounded, redacted HTTP aggregates. | Staging load profile, private alerts, worker checks and shared controls if scaling beyond one process. |
+| 26 · Docker/Compose | Pinned build images and restricted local containers; private runtime config is opt-in. | A successful hosted CI build and runtime smoke check. |
+| 27 · CI/CD | Locked test/build/compose smoke checks and a no-deploy manual evidence job. | Actual green checks and repository protection/reviewer configuration; no continuous deployment is enabled. |
+| 28 · Staging/deployment | Staging and rollback sequence documented. | An approved staging target, migration/restore proof, outside-team email delivery, and recorded staging sign-off. Production deployment needs separate approval. |
+| 29 · Acceptance | Real-user checklist and acceptance evidence contract included. | Consenting testers and recorded results, not fixture screenshots. |
+| 30 · Pilot | Small pilot and feedback runbook included. | Permission-cleared course data, monitored real pilot usage, and follow-up fixes based on feedback. |

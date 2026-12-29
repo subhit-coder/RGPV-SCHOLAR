@@ -1,9 +1,10 @@
 """ASGI application factory for Uvicorn and tests."""
 
+import asyncio
 import logging
 import secrets
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from threading import BoundedSemaphore
 
 from fastapi import FastAPI, Request
@@ -30,6 +31,7 @@ from app.api.vision import router as vision_router
 from app.auth.provider import SupabaseAuth
 from app.core.config import Settings
 from app.core.logging import configure_logging
+from app.core.monitoring import RequestCounts, RequestMonitoring
 from app.db.session import build_engine
 from app.rag.provider import Answerer
 from app.retrieval.queries import QueryEncoder
@@ -46,15 +48,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.supabase_db_user and settings.supabase_db_user.partition(".")[0] != "scholar_api":
         raise ValueError("Use the restricted API login to serve requests")
 
+    if not local_docs and not (
+        settings.auth_url
+        and settings.supabase_publishable_key
+        and settings.supabase_storage_key
+        and settings.web_origin.startswith("https://")
+    ):
+        raise ValueError(
+            "Hosted API requires configured Supabase database, Auth, private Storage and HTTPS"
+        )
+    request_counts = RequestCounts()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = build_engine(settings)
         app.state.db_engine = engine
         app.state.query_encoder = QueryEncoder()
         app.state.answerer = Answerer()
+        report = asyncio.create_task(request_counts.run())
         try:
             yield
         finally:
+            report.cancel()
+            with suppress(asyncio.CancelledError):
+                await report
+            request_counts.flush()
             await run_in_threadpool(app.state.answerer.close)
             await run_in_threadpool(app.state.query_encoder.close)
             if engine is not None:
@@ -66,6 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         openapi_url="/openapi.json" if local_docs else None,
     )
+    app.state.request_counts = request_counts
     app.state.origins = [settings.web_origin]
     if local_docs:
         app.state.origins.append("http://127.0.0.1:8000")
@@ -120,8 +139,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         ):
             response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
+    app.add_middleware(RequestMonitoring, counters=request_counts)
     app.include_router(health_router)
     app.include_router(auth_router)
     app.include_router(catalog_router)

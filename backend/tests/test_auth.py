@@ -269,10 +269,8 @@ def test_dev_owner_cannot_serve_and_secret_key_is_rejected():
         Settings(_env_file=None, supabase_publishable_key="sb_secret_test")
 
 
-def test_hosted_cookie_and_cors(service, monkeypatch):
-    app = create_app(
-        Settings(_env_file=None, app_env="production", web_origin="https://app.example.com")
-    )
+def test_hosted_cookie_and_cors(service, monkeypatch, hosted_settings):
+    app = create_app(hosted_settings("production"))
     app.state.auth = service[0]
     issued = service[2]()
     monkeypatch.setattr(

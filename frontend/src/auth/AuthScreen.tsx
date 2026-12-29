@@ -327,6 +327,12 @@ function AccountPanel({ t, session, signedOut }: Props & { signedOut: () => void
               <ArrowRight size={18} />
             </Link>
           )}
+          {!pending && view.user.roles.some((role) => role === 'admin' || role === 'reviewer') && (
+            <Link className="button secondary w-full mt-3" to="/staff">
+              {t === authText.hi ? 'शैक्षणिक समीक्षा' : 'Academic review'}
+              <ArrowRight size={18} />
+            </Link>
+          )}
           {!pending &&
             view.user.roles.includes('uploader') &&
             !view.user.roles.some((role) => role === 'admin' || role === 'reviewer') && (

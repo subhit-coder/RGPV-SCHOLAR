@@ -31,8 +31,8 @@ def test_openapi_describes_liveness(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize("environment", ["staging", "production"])
-def test_nonlocal_docs_disabled(environment: str) -> None:
-    with TestClient(create_app(Settings(app_env=environment, _env_file=None))) as client:
+def test_nonlocal_docs_disabled(environment: str, hosted_settings) -> None:
+    with TestClient(create_app(hosted_settings(environment))) as client:
         for path in ("/docs", "/redoc", "/openapi.json"):
             assert client.get(path).status_code == 404
         assert client.get("/health/live").status_code == 200

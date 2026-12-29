@@ -1,0 +1,32 @@
+# Allow only locked dependencies, runtime sources and frontend build inputs.
+**
+!backend/
+!backend/.python-version
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/app/
+!backend/app/**
+!frontend/
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.ts
+!frontend/tsconfig*.json
+!frontend/src/
+!frontend/src/**
+!frontend/tests/
+!frontend/tests/**
+!frontend/*.config.ts
+!frontend/public/
+!frontend/public/**
+!deploy/
+!deploy/nginx.conf
+# Reassert deny rules inside allowed directories.
+**/.env*
+**/*.key
+**/*.pem
+**/*.pfx
+**/*.clixml
+**/*.pdf
+**/__pycache__
+**/*.py[cod]
