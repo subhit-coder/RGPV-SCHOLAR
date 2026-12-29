@@ -162,12 +162,28 @@ test('empty catalog, retry, account navigation and logout', async ({ page }) => 
   await expect(page.getByText('No syllabuses published yet')).toBeVisible()
   await expect(page.getByLabel('Branch', { exact: true })).toBeDisabled()
   expect(requests.every((path) => path === 'branches')).toBe(true)
+  const sources = page.getByRole('region', { name: 'Official RGPV sources' })
+  await expect(sources).toContainText('They are not indexed in Scholar AI.')
+  const links = sources.getByRole('link')
+  await expect(links).toHaveCount(5)
+  for (const link of await links.all()) {
+    const href = new URL((await link.getAttribute('href')) || '')
+    expect(href.protocol).toBe('https:')
+    expect(['www.rgpv.ac.in', 'www.rgpvdiploma.in']).toContain(href.hostname)
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(sources).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
   await accessible(page)
   if (process.env.SCHOLAR_CAPTURE)
     await page.screenshot({ path: '../.tools/dashboard19-empty.png', fullPage: true })
   state.empty = false
   await page.getByRole('button', { name: 'Check again' }).click()
   await expect(page.getByText('Sample subject A')).toBeVisible()
+  await expect(sources).toHaveCount(0)
+  await page.setViewportSize({ width: 1366, height: 768 })
   await page.getByRole('link', { name: 'My account' }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/login$/)
