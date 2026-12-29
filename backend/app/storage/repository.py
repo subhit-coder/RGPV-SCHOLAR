@@ -59,7 +59,7 @@ def command(engine: sa.Engine, user: Identity, statement: sa.TextClause, **value
         except sa.exc.DBAPIError as exc:
             state = getattr(exc.orig, "sqlstate", None)
             if state == "42501":
-                raise HTTPException(403, "Admin access required") from None
+                raise HTTPException(403, "Document intake not allowed") from None
             if state == "23505":
                 raise HTTPException(409, "Duplicate PDF or conflicting pending upload") from None
             if state in {"P0001", "23503", "55P03"}:
@@ -89,3 +89,18 @@ def get(engine: sa.Engine, user: Identity, version: UUID) -> sa.RowMapping:
         if row is None:
             raise HTTPException(404, "Document version unavailable")
         return row
+
+
+def receipt(engine: sa.Engine, user: Identity, version: UUID) -> DocumentInfo:
+    """Return metadata only; this does not grant private file or inventory access."""
+    with request_connection(engine, user) as conn:
+        row = (
+            conn.execute(
+                sa.text("SELECT * FROM scholar.upload_receipts WHERE id=:vid"), {"vid": version}
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if row is None:
+            raise HTTPException(404, "Upload receipt unavailable")
+        return DocumentInfo.model_validate(row)

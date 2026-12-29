@@ -1,0 +1,159 @@
+{
+  "scope": "RGPV official Scheme/Syllabus portal: program filter labels observed, not a list of currently offered seats or imported curricula",
+  "observed_on": "2026-12-29",
+  "source_url": "https://www.rgpv.ac.in/Uni/frm_ViewScheme.aspx",
+  "ordinance_url": "https://www.rgpv.ac.in/AboutRGTU/frm_ViewOrdinance.aspx",
+  "families": [
+    {
+      "id": "engineering_and_technology",
+      "variants": [
+        {
+          "portal_label": "B.Tech",
+          "coverage": "partial_private_metadata"
+        },
+        {
+          "portal_label": "BE",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "BE-PTDC",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "B.Tech.-PTDC",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "M.E.",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "M.Tech.",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "M.Tech.(Part Time)",
+          "coverage": "source_discovery_only"
+        }
+      ]
+    },
+    {
+      "id": "architecture_design_and_planning",
+      "variants": [
+        {
+          "portal_label": "M.Arch",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "B.Design",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "B.Arch",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "M.Plan",
+          "coverage": "source_discovery_only"
+        }
+      ]
+    },
+    {
+      "id": "pharmacy",
+      "variants": [
+        {
+          "portal_label": "B.Pharm.(PCI)",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "B.Pharm",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "M.Pharm",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "M.Pharm. PCI",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "Pharm D.",
+          "coverage": "source_discovery_only"
+        }
+      ]
+    },
+    {
+      "id": "computing_applications",
+      "variants": [
+        {
+          "portal_label": "MCA 2 Year",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "MCA",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "MCA Dual Degree",
+          "coverage": "source_discovery_only"
+        }
+      ]
+    },
+    {
+      "id": "management",
+      "variants": [
+        {
+          "portal_label": "MBA",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "MBA Integrated",
+          "coverage": "source_discovery_only"
+        }
+      ]
+    },
+    {
+      "id": "diploma",
+      "variants": [
+        {
+          "portal_label": "Diploma",
+          "coverage": "source_discovery_only"
+        }
+      ]
+    },
+    {
+      "id": "research_and_other_catalog_entries",
+      "variants": [
+        {
+          "portal_label": "DDI-PG",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "Ph.D.",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "Ph.D. Entrance",
+          "coverage": "source_discovery_only"
+        },
+        {
+          "portal_label": "PGCMB",
+          "coverage": "source_discovery_only"
+        }
+      ]
+    }
+  ],
+  "known_differences": [
+    {
+      "portal_label": "B.Arch",
+      "fact": "The official 6(B) ordinance describes a five-year degree. The existing B.Tech semester lookup cannot represent the entire program.",
+      "reference_url": "https://www.rgpv.ac.in/AboutRGTU/frm_ViewOrdinance.aspx"
+    },
+    {
+      "portal_label": "B.Tech",
+      "fact": "The official 04(C) and 04(D) ordinances describe different regulatory contexts. Do not assume a common code identifies a common course across them.",
+      "reference_url": "https://www.rgpv.ac.in/AboutRGTU/frm_ViewOrdinance.aspx"
+    }
+  ]
+}

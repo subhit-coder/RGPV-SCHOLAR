@@ -168,6 +168,10 @@ export class Session {
     return this.authorized(`pyq/${mode}`, 'GET', signal, params)
   }
 
+  uploadAcademicPdf(body: FormData, signal: AbortSignal) {
+    return this.authorized('admin/documents', 'POST', signal, undefined, body)
+  }
+
   recognize(image: File, signal: AbortSignal) {
     const form = new FormData()
     const type = image.type === 'image/jpeg' ? 'jpg' : image.type === 'image/png' ? 'png' : 'webp'
@@ -218,7 +222,8 @@ export class Session {
     const expected =
       method === 'DELETE'
         ? 204
-        : method === 'POST' && (path === 'conversations' || path === 'uploads/images')
+        : method === 'POST' &&
+            (path === 'conversations' || path === 'uploads/images' || path === 'admin/documents')
           ? 201
           : 200
     const data: unknown =

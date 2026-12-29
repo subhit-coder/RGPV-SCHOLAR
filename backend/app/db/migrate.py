@@ -16,7 +16,7 @@ from app.db.session import build_engine
 from app.models import Base
 from app.models.catalog import Branch, Semester
 
-REVISION = "0012_chat"
+REVISION = "0013_uploader"
 
 
 class VerificationError(Exception):
@@ -53,6 +53,7 @@ def migrate(connection: sa.Connection) -> str | None:
                 "0009_retrieval",
                 "0010_answers",
                 "0011_pyq",
+                "0012_chat",
                 REVISION,
             },
             "unrecognized_existing_schema",
@@ -77,6 +78,7 @@ def migrate(connection: sa.Connection) -> str | None:
         "0009_retrieval",
         "0010_answers",
         "0011_pyq",
+        "0012_chat",
         REVISION,
     }:
         password = os.environ.get("RGPV_NEW_WORKER_PASSWORD")
@@ -84,7 +86,9 @@ def migrate(connection: sa.Connection) -> str | None:
         connection.connection.driver_connection.pgconn.change_password(
             b"scholar_worker", password.encode()
         )
-    print("Alembic revision already present." if revision == REVISION else "Chat revision staged.")
+    print(
+        "Alembic revision already present." if revision == REVISION else "Uploader revision staged."
+    )
     return revision
 
 
@@ -112,13 +116,15 @@ def verify_schema(connection: sa.Connection) -> None:
     )
     require(accessible == 0, "schema_permissions")
     roles = set(connection.scalars(sa.text("SELECT name FROM scholar.roles")))
-    require(roles == {"student", "reviewer", "admin"}, "role_catalog")
+    require(roles == {"student", "reviewer", "admin", "uploader"}, "role_catalog")
     require(
         connection.scalar(
             sa.text("""
         SELECT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole
                AND NOT rolcreatedb AND NOT rolinherit
                AND NOT has_table_privilege(oid, 'scholar.user_roles', 'INSERT')
+               AND NOT has_table_privilege(oid, 'scholar.upload_authorization',
+                                           'SELECT,INSERT,UPDATE,DELETE')
                AND NOT has_table_privilege(oid, 'auth.users', 'SELECT')
                AND NOT has_table_privilege(oid, 'auth.sessions', 'SELECT')
         FROM pg_roles WHERE rolname = 'scholar_api'
@@ -213,6 +219,20 @@ def verify_schema(connection: sa.Connection) -> None:
         )
         == 2,
         "storage_views",
+    )
+    require(
+        connection.scalar(
+            sa.text("""
+        SELECT 'security_barrier=true'=ANY(c.reloptions)
+          AND has_table_privilege('scholar_api',c.oid,'SELECT')
+          AND NOT has_table_privilege('scholar_api',c.oid,'INSERT, UPDATE, DELETE')
+          AND NOT EXISTS (SELECT 1 FROM pg_roles r
+                          WHERE rolname IN ('anon','authenticated','service_role','scholar_worker')
+                          AND has_table_privilege(r.oid,c.oid,'SELECT'))
+        FROM pg_class c WHERE c.oid=to_regclass('scholar.upload_receipts')
+    """)
+        ),
+        "upload_receipt_permissions",
     )
     require(
         connection.scalar(

@@ -79,4 +79,4 @@ class Account(BaseModel):
     id: UUID
     display_name: str | None
     language: str
-    roles: list[Literal["student", "reviewer", "admin"]]
+    roles: list[Literal["student", "reviewer", "admin", "uploader"]]

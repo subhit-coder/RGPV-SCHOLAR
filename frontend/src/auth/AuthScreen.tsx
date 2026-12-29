@@ -13,10 +13,11 @@ import {
 } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
+import { adminText } from '../admin/strings'
 import { Button, Skeleton } from '../ui'
 import { AuthError, emailProof, sendEmail } from './api'
 import type { Session } from './session'
-import type { AuthText, Screen } from './strings'
+import { type AuthText, authText, type Screen } from './strings'
 import './auth.css'
 
 type Props = { t: AuthText; session: Session }
@@ -326,6 +327,14 @@ function AccountPanel({ t, session, signedOut }: Props & { signedOut: () => void
               <ArrowRight size={18} />
             </Link>
           )}
+          {!pending &&
+            view.user.roles.includes('uploader') &&
+            !view.user.roles.some((role) => role === 'admin' || role === 'reviewer') && (
+              <Link className="button secondary w-full mt-3" to="/admin">
+                {adminText[t === authText.hi ? 'hi' : 'en'].heading}
+                <ArrowRight size={18} />
+              </Link>
+            )}
         </>
       )}
       {view.state === 'error' && (

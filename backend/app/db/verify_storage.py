@@ -86,6 +86,18 @@ def verify(
         conn.exec_driver_sql("GRANT scholar_api TO postgres WITH SET TRUE")
         student = fixture_identity(conn, "student")
         admin = fixture_identity(conn, "admin")
+        require(
+            not conn.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM scholar.upload_authorization)")),
+            "run_on_unbound_development_project",
+        )
+        uploader = fixture_identity(conn, "uploader")
+        email = f"synthetic-{uploader.user_id}@example.test"
+        identity_values = {"id": uploader.user_id, "email": email}
+        conn.execute(sa.text("UPDATE auth.users SET email=:email WHERE id=:id"), identity_values)
+        conn.execute(
+            sa.text("INSERT INTO scholar.upload_authorization(user_id,email) VALUES (:id,:email)"),
+            identity_values,
+        )
         conn.exec_driver_sql("SET LOCAL ROLE scholar_api")
         settings = Settings(
             app_env="test",
@@ -119,10 +131,12 @@ def verify(
             app.dependency_overrides[identity] = lambda: student
             require(send().status_code == 403, "student_write")
             app.dependency_overrides[identity] = lambda: admin
+            require(send().status_code == 403, "non_uploader_admin_denied")
+            app.dependency_overrides[identity] = lambda: uploader
             # Simulate a client interruption after reservation and retry with identical metadata.
             reserved = command(
                 app.state.db_engine,
-                admin,
+                uploader,
                 RESERVE,
                 digest=storage.digest,
                 size=len(data),
@@ -144,6 +158,10 @@ def verify(
             vid = UUID(info["id"])
             storage.check_private()
             url = f"{BASE}/{vid}/download"
+            require(browser.get(url).status_code == 403, "uploader_download_denied")
+            require(browser.get(BASE).status_code == 403, "uploader_inventory_denied")
+            require(send().status_code == 409, "duplicate_denied")
+            app.dependency_overrides[identity] = lambda: admin
             download = browser.get(url)
             require(
                 download.status_code == 200
@@ -151,7 +169,6 @@ def verify(
                 and "attachment" in download.headers["content-disposition"],
                 "private_download",
             )
-            require(send().status_code == 409, "duplicate_denied")
             require(
                 browser.get(BASE, params={"document_id": info["document_id"]}).json()["items"]
                 == [info],
@@ -174,7 +191,7 @@ def verify(
                         "SELECT count(*) FROM scholar.audit_logs WHERE "
                         "actor_id=:uid AND target_id=:vid AND action='storage.uploaded'"
                     ),
-                    {"uid": admin.user_id, "vid": vid},
+                    {"uid": uploader.user_id, "vid": vid},
                 )
                 == 1,
                 "upload_audit",

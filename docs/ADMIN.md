@@ -4,7 +4,17 @@
 
 A verified admin can browse the private inventory, add or correct catalog metadata, attach an approved syllabus source, edit units and topics on eligible drafts, and inspect catalog audit events. The student selector continues to show published material only.
 
-The development pilot has two private references. AL-502 Database Management Systems prioritizes Unit II. AL-501 Operating Systems is the second subject. Neither draft has an approved document revision attached. See [file operations](STORAGE.md) and the [review and publication guide](REVIEW.md). The admin dashboard UI is planned for Module 22.
+The development pilot has two private references. AL-502 Database Management Systems prioritizes Unit II. AL-501 Operating Systems is the second subject. Neither draft has an approved document revision attached. See [file operations](STORAGE.md) and the [review and publication guide](REVIEW.md). The first Module 22 screen covers [signed-in PDF intake](#upload-from-the-website). The remaining catalog and review controls still use the documented APIs.
+
+## Upload from the website
+
+An intake account has **uploader**, not **admin**. The singleton database binding pins the verified login UUID and normalized email. The application checks both on every upload. The uploader has no private list, download, replacement, review, publish, catalog edit or role management access. A separate staff account may review or publish, but the legacy admin role alone cannot upload. If the designated login changes its email, the upload check fails closed.
+
+1. Deploy the compatible frontend/backend and apply the reviewed Alembic migration `0013_uploader` before assigning live access. Have the owner identify the one verified Scholar AI login. The operator must confirm exactly one active, email-verified Auth user with an existing profile, and no admin or reviewer grant on the account. Assign the uploader role and its singleton binding together in one privileged, verified transaction. Do not grant these writes to the app, replace a binding, store a password in SQL, or hard-code the owner's address in Git.
+2. Sign in and choose **Account → Admin uploads**. Select the document type, title, reuse permission reference, optional official HTTPS source and one authorized PDF up to 6 MiB.
+3. Choose **Save private draft**. A receipt confirms a new document was registered and extraction queued. It does not replace an existing syllabus, attach the record to a course, or publish anything. A separate reviewer verifies the source and the applicable program and scheme before the separate [review and publication workflow](REVIEW.md).
+
+Browser contract tests use synthetic fixtures and intercept the API at the browser boundary: `npm run test:e2e -- admin.spec.ts`. To validate real private Storage, use a dedicated unbound development project and follow the [Storage runbook](STORAGE.md). The verifier refuses to run against a project that already has a designated uploader.
 
 ## Request lifecycle
 
