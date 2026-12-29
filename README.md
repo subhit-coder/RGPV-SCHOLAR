@@ -111,7 +111,7 @@ To test a new environment from a populated local wheel cache, run this from `bac
 - [Schema and migration runbook](docs/DATABASE_SCHEMA.md)
 - [Authentication setup](docs/AUTH.md)
 - [Academic catalog and AIML pilot](docs/CATALOG.md)
-- [Admin API setup and verification](docs/ADMIN.md)
+- [Admin uploads, API setup and verification](docs/ADMIN.md)
 - [Private document setup and verification](docs/STORAGE.md)
 - [PDF extraction, OCR and retry guide](docs/EXTRACTION.md)
 - [Review, exam verification and publication guide](docs/REVIEW.md)

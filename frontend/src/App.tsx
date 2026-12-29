@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ChevronDown, Globe2, Menu, Moon, Sun, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
+import { adminText } from './admin/strings'
 import { AuthScreen } from './auth/AuthScreen'
 import { Session } from './auth/session'
 import { authText, screenFor } from './auth/strings'
@@ -13,7 +14,8 @@ import { Button, Skeleton } from './ui'
 
 const ChatPage = lazy(() => import('./chat/ChatPage'))
 const StudyPage = lazy(() => import('./study/StudyPage'))
-const protectedPages = ['dashboard', 'chat', 'pyq', 'photo'] as const
+const AdminPage = lazy(() => import('./admin/AdminPage'))
+const protectedPages = ['dashboard', 'chat', 'pyq', 'photo', 'admin'] as const
 
 function Brand() {
   return (
@@ -247,13 +249,15 @@ export function App() {
     document.documentElement.lang = language
     const title = screen
       ? authText[language][screen]
-      : page === 'pyq' || page === 'photo'
-        ? catalogText[language][page]
-        : page
-          ? authText[language][page]
-          : location.pathname === '/status'
-            ? t.service
-            : t.missing
+      : page === 'admin'
+        ? adminText[language].heading
+        : page === 'pyq' || page === 'photo'
+          ? catalogText[language][page]
+          : page
+            ? authText[language][page]
+            : location.pathname === '/status'
+              ? t.service
+              : t.missing
     document.title =
       location.pathname === '/' ? `RGPV Scholar AI — ${t.badge}` : `${title} | RGPV Scholar AI`
   }, [language, t, screen, page, location.pathname])
@@ -292,6 +296,13 @@ export function App() {
                   <Suspense fallback={waiting}>
                     {name === 'dashboard' ? (
                       <Dashboard
+                        key={state.user.id}
+                        user={state.user}
+                        session={session}
+                        language={language}
+                      />
+                    ) : name === 'admin' ? (
+                      <AdminPage
                         key={state.user.id}
                         user={state.user}
                         session={session}

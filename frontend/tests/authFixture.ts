@@ -7,7 +7,7 @@ const hash = 'example-only-token-1234567890'
 const cookie = 'rgpv_refresh=fixture; HttpOnly; Path=/v1/auth; SameSite=Strict'
 
 // Stop every auth operation at the browser boundary. Synthetic inputs never reach a provider.
-async function fixture(page: Page) {
+async function fixture(page: Page, roles = ['student']) {
   const calls: string[] = []
   const options = { login: 200, me: 200, logout: 204, deliveryRestricted: false, otp: false }
   await page.context().route('**/v1/auth/**', async (route) => {
@@ -75,7 +75,7 @@ async function fixture(page: Page) {
           id: 'a4676af5-a2d6-4708-955d-600435459023',
           display_name: 'Test reader',
           language: 'en',
-          roles: ['student'],
+          roles,
         },
       })
     if (op === 'logout')

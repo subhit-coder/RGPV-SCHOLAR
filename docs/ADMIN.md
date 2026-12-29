@@ -4,7 +4,16 @@
 
 A verified admin can browse the private inventory, add or correct catalog metadata, attach an approved syllabus source, edit units and topics on eligible drafts, and inspect catalog audit events. The student selector continues to show published material only.
 
-The development pilot has two private references. AL-502 Database Management Systems prioritizes Unit II. AL-501 Operating Systems is the second subject. Neither draft has an approved document revision attached. See [file operations](STORAGE.md) and the [review and publication guide](REVIEW.md). The admin dashboard UI is planned for Module 22.
+The development pilot has two private references. AL-502 Database Management Systems prioritizes Unit II. AL-501 Operating Systems is the second subject. Neither draft has an approved document revision attached. See [file operations](STORAGE.md) and the [review and publication guide](REVIEW.md). The first Module 22 screen covers [signed-in PDF intake](#upload-from-the-website). The remaining catalog and review controls still use the documented APIs.
+
+## Upload from the website
+
+1. Sign in with an existing Scholar AI account that has been explicitly assigned the admin role. From **Account**, open **Admin uploads** (route `/admin`). The account link is hidden for students and reviewers. The server rechecks admin access on every list and upload request.
+2. Select **Syllabus** or **Previous-year paper**, enter a descriptive title, record the permission or licence reference, optionally cite the official HTTPS source, and select one authorized PDF up to 6 MiB. Choose **Save private draft**.
+3. Check the saved revision and the uploaded revisions list. The PDF goes to private Storage and extraction is queued. **Add revision** creates a new version in the same document instead of replacing an older file. Use **Refresh list** before retrying an upload whose outcome is uncertain.
+4. Upload does not attach a document to a student selector, modify the existing syllabus, or publish anything. Review the extracted pages and permissions, verify course/scheme and exam details, then use the separate [review and publication workflow](REVIEW.md). No admin role is created by this feature; the development bucket and the server-side Storage settings must already be configured.
+
+Browser contract tests use synthetic fixture files and intercept the API at the browser boundary: `npm run test:e2e -- admin.spec.ts`. To validate real private Storage in an authorized development project, follow [the Storage runbook](STORAGE.md).
 
 ## Request lifecycle
 
