@@ -36,6 +36,8 @@ export type Copy = {
   independent: string
   service: string
   serviceNote: string
+  dbReady: string
+  dbUnavailable: string
   online: string
   offline: string
   checking: string
@@ -143,7 +145,10 @@ export const copy: Record<Language, Copy> = {
     close: 'Close',
     independent: 'An independent student project. No university affiliation.',
     service: 'Service status',
-    serviceNote: 'This checks whether the study API responds. Course availability is separate.',
+    serviceNote:
+      'This checks the API and database setup, not whether course materials are published.',
+    dbReady: 'The database is ready for study requests.',
+    dbUnavailable: 'Database readiness couldn’t be confirmed.',
     online: 'The study API is responding.',
     offline: 'We couldn’t reach the study API.',
     checking: 'Checking the study API…',
@@ -241,7 +246,9 @@ export const copy: Record<Language, Copy> = {
     close: 'बंद करें',
     independent: 'छात्रों का स्वतंत्र प्रोजेक्ट। विश्वविद्यालय से कोई संबद्धता नहीं है।',
     service: 'सेवा की स्थिति',
-    serviceNote: 'यह जाँच बताती है कि API जवाब दे रही है या नहीं। पाठ्य सामग्री की उपलब्धता अलग है।',
+    serviceNote: 'यह API और डेटाबेस की जाँच है। इससे प्रकाशित पाठ्य सामग्री की पुष्टि नहीं होती।',
+    dbReady: 'डेटाबेस स्टडी अनुरोधों के लिए तैयार है।',
+    dbUnavailable: 'डेटाबेस की तैयारी की पुष्टि नहीं हो सकी।',
     online: 'स्टडी API जवाब दे रही है।',
     offline: 'स्टडी API से संपर्क नहीं हो पाया।',
     checking: 'स्टडी API की जाँच जारी है…',

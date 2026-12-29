@@ -28,7 +28,7 @@ class Readiness(BaseModel):
 def ready(request: Request, response: Response) -> Readiness:
     """Run a blocking SQL probe in FastAPI's worker thread pool."""
     response.headers["Cache-Control"] = "no-store"
-    if readiness_error(request.app.state.db_engine) is not None:
+    if readiness_error(request.app.state.db_engine, require_api_schema=True) is not None:
         response.status_code = 503
         return Readiness(status="unavailable")
     return Readiness(status="ready")

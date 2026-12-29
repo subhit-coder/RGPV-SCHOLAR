@@ -110,6 +110,21 @@ test('status handles a network error then retries against real local FastAPI', a
   await page.getByRole('button', { name: 'Check again' }).click()
   expect((await response).status()).toBe(200)
   await expect(page.getByText('The study API is responding.')).toBeVisible()
+  await expect(page.getByText('Database readiness couldn’t be confirmed.')).toBeVisible()
   await page.getByRole('link', { name: 'Back to home' }).click()
   await expect(page.locator('h1')).toContainText('RGPV')
+})
+
+test('a ready database does not claim published study materials', async ({ page }) => {
+  await page.route('**/health/ready', (route) =>
+    route.fulfill({
+      status: 200,
+      json: { status: 'ready' },
+      headers: { 'access-control-allow-origin': 'http://127.0.0.1:5173' },
+    }),
+  )
+  await page.goto('/status')
+  await expect(page.getByText('The study API is responding.')).toBeVisible()
+  await expect(page.getByText('The database is ready for study requests.')).toBeVisible()
+  await expect(page.getByText(/not whether course materials are published/)).toBeVisible()
 })
