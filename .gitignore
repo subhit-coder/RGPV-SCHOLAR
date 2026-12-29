@@ -1,0 +1,42 @@
+# Local configuration, credentials and private material
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.clixml
+secrets/
+private/
+uploads/
+*.dump
+*.log
+
+# Local tooling and Python environments
+.tools/
+.uv-cache/
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Frontend and editors
+node_modules/
+test-results/
+playwright-report/
+coverage/
+*.tsbuildinfo
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

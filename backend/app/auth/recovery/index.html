@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Reset password · RGPV Scholar AI</title>
+  <style nonce="__NONCE__">
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100svh; display:grid; place-items:center; padding:20px;
+      background:#f0f5f5; color:#142d39; font:16px/1.5 system-ui,sans-serif }
+    main { width:min(100%,450px); background:white; border:1px solid #dae4e4; border-radius:22px;
+      padding:clamp(22px,5vw,38px); box-shadow:0 16px 45px #1237400d }
+    header { display:flex; align-items:center; gap:10px; font-weight:700; color:#006a60 }
+    svg { background:#006a60; padding:7px; border-radius:10px }
+    h1 { font-size:1.65rem; letter-spacing:-.04em; margin:28px 0 6px }
+    p,small { color:#49616a; margin:0 }
+    small { display:block; margin-top:18px; font-size:.85rem }
+    label { display:block; font-size:.95rem; font-weight:600; margin-top:18px }
+    input,button { width:100%; font:inherit; padding:12px; border-radius:9px; margin-top:6px }
+    input { border:1px solid #99afb4; background:white; color:inherit }
+    :focus-visible { outline:3px solid #119f89; outline-offset:3px }
+    button { background:#006a60; border:none; color:white; font-weight:600; margin-top:24px; cursor:pointer }
+    button:disabled { opacity:.65; cursor:wait }
+    #issue, #request-issue { color:#9b2424; margin-top:10px; font-weight:500 }
+    #request-issue:not(:empty) { padding:12px; border-radius:8px; background:#fff0eb }
+  </style>
+</head>
+<body>
+  <main>
+    <header><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+      stroke="white" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14"/></svg>
+      RGPV Scholar AI</header>
+    <h1 id="title">Reset password</h1>
+    <p role="status" id="status">Checking your recovery link…</p>
+    <form id="request" hidden method="post">
+      <label for="email">Test account email</label>
+      <input id="email" type="email" autocomplete="email" maxlength="254" required
+        aria-describedby="request-issue" placeholder="you@example.com">
+      <button id="send" type="submit">Send new reset link</button>
+      <p id="request-issue" role="alert"></p>
+    </form>
+    <form id="reset" hidden method="post">
+      <label for="first">New password</label>
+      <input id="first" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+      <small>Use at least 12 characters and choose a different password.</small>
+      <label for="repeat">Confirm new password</label>
+      <input id="repeat" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+      <p id="issue" role="alert"></p>
+      <button id="submit" type="submit">Update password</button>
+    </form>
+    <small id="note">Local development · Your browser communicates directly with Supabase Auth.</small>
+    <noscript>Enable JavaScript to finish recovery.</noscript>
+  </main>
+  <script nonce="__NONCE__">__SCRIPT__</script>
+</body>
+</html>

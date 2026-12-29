@@ -1,0 +1,1 @@
+"""RGPV Scholar AI backend."""

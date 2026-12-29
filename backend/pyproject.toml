@@ -1,0 +1,51 @@
+[project]
+name = "rgpv-scholar-ai-backend"
+version = "0.18.0"
+description = "FastAPI service for RGPV Scholar AI"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "alembic>=1.16,<2",
+    "fastapi",
+    "httpx2>=2,<3",
+    "pgvector>=0.4,<1",
+    "pydantic[email]>=2,<3",
+    "pydantic-settings>=2,<3",
+    "pyjwt[crypto]>=2.10,<3",
+    "psycopg[binary]>=3,<4",
+    "sqlalchemy>=2.0,<3",
+    "uvicorn",
+    "python-multipart>=0.0.37",
+    "pymupdf>=2.3",
+    "pillow>=13.0,<14",
+    "numpy>=2.2,<3",
+    "onnxruntime>=1.32,<2",
+    "tokenizers>=1.0.1,<2",
+    "langchain-core>=1.2,<2",
+    "langsmith>=0.18,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+prerelease = "disallow"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+filterwarnings = ["error"]
+markers = ["cloud: opt-in Supabase development or test database check"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]

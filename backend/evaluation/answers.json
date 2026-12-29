@@ -1,0 +1,19 @@
+{
+  "description": "Synthetic answer checks. For retrieval.json test rows 1–9, require a relevant page and at least one listed concept in the exact cited span. Additional probes are independent missing-detail questions with vocabulary shared by the corpus.",
+  "concepts": [
+    ["foreign key", "referential integrity"],
+    ["left outer join"],
+    ["durability"],
+    ["primary key"],
+    ["deadlock"],
+    ["inner join"],
+    ["atomicity"],
+    ["sorted order"],
+    ["normalization"]
+  ],
+  "missing_details": [
+    ["en", "Who invented the B-tree index?", []],
+    ["hi", "डेटाबेस डेडलॉक पर किस लेखक ने किताब लिखी है?", []],
+    ["hinglish", "Normalization ka chapter book ke kis page par hai?", []]
+  ]
+}

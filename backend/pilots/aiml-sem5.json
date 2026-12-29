@@ -1,0 +1,22 @@
+{
+  "branch": {
+    "code": "AIML",
+    "name": "Artificial Intelligence and Machine Learning"
+  },
+  "semester": 5,
+  "scheme": "AICTE Flexible Curricula",
+  "source_url": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN%2FPubContent%2FScheme%2FB+Tech+V+sem+CSE+AIML+syllabus010223052406.pdf",
+  "subjects": [
+    {
+      "code": "AL-502",
+      "name": "Database Management Systems",
+      "source_page": 3,
+      "focus_unit": 2
+    },
+    {
+      "code": "AL-501",
+      "name": "Operating Systems",
+      "source_page": 1
+    }
+  ]
+}

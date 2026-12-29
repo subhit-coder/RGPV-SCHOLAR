@@ -1,0 +1,37 @@
+{
+  "description": "Synthetic teaching examples, one passage per numbered page. No RGPV source material or historical questions.",
+  "pages": [
+    "A primary key uniquely identifies each row in a database table. Its values must be unique and cannot be NULL.",
+    "A foreign key links a child table to a referenced key in a parent table. Referential integrity prevents a non-null reference to a missing parent.",
+    "A relational inner join combines rows from two tables and retains only pairs that satisfy the join condition.",
+    "A left outer join preserves every row of the left table. Missing matches on the right are represented by NULL values.",
+    "SQL GROUP BY partitions rows into groups before computing aggregates such as the count of orders for each customer.",
+    "Database normalization decomposes relations to reduce redundant facts and prevent update anomalies.",
+    "Transaction atomicity means all changes succeed together or the entire transaction is rolled back. Partial updates are prevented.",
+    "Transaction durability guarantees that committed changes survive a database crash, often using a persistent write-ahead log.",
+    "A database deadlock occurs when transactions form a cycle of waits for locks. Aborting one participant breaks the cycle.",
+    "A B-tree index keeps keys in sorted order, supporting efficient range queries without scanning the entire table."
+  ],
+  "calibration": [
+    ["How do we reduce redundancy in relations?", [6]],
+    ["प्राइमरी की का काम क्या है?", [1]],
+    ["SQL me GROUP BY kyu use karte hain?", [5]],
+    ["What is the capital of Norway?", []],
+    ["चाँद पर सबसे पहले कौन गया?", []],
+    ["Chocolate cake kaise banaye?", []]
+  ],
+  "test": [
+    ["en", "Which constraint stops a child record from referring to a nonexistent parent?", [2]],
+    ["en", "Which SQL join keeps unmatched records from the left side?", [4]],
+    ["en", "How do committed changes survive a system failure?", [8]],
+    ["hi", "तालिका की हर पंक्ति की विशिष्ट पहचान किस कुंजी से होती है?", [1]],
+    ["hi", "डेटाबेस में डेडलॉक कैसे होता है?", [9]],
+    ["hi", "दो तालिकाओं में केवल मेल खाने वाली पंक्तियाँ कैसे जोड़ें?", [3]],
+    ["hinglish", "Transaction me kuch updates fail ho jayein to poora rollback kis property ki wajah se hota hai?", [7]],
+    ["hinglish", "B-tree index range query ko fast kaise karta hai?", [10]],
+    ["hinglish", "Normalization se data duplication kaise kam hota hai?", [6]],
+    ["en", "How does CPU round robin scheduling work?", []],
+    ["hi", "प्रकाश संश्लेषण किसे कहते हैं?", []],
+    ["hinglish", "Python me list reverse kaise kare?", []]
+  ]
+}
