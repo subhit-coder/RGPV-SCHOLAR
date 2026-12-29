@@ -4,6 +4,8 @@ Independent academic project for RGPV students. No university endorsement is imp
 
 **Module 20** adds the [AI Tutor and source viewer](docs/CHAT_UI.md). After [sign-in](docs/STUDENT_AUTH.md), choose a published syllabus from the [dashboard](docs/DASHBOARD.md) and select **Ask AI Tutor**. Open [AI Tutor](http://127.0.0.1:5173/chat) to resume a saved chat. The [AIML semester 5 pilot](docs/CATALOG.md) has two private references. New chats require a published syllabus, so the current pilot will show an empty catalog.
 
+The checkout also includes the **PYQ Explorer** and **Photo Solver** screens. See the [Module 21 verification guide](docs/STUDY_UI.md) to try them with synthetic data without publishing a syllabus or connecting to Supabase.
+
 New student email delivery remains unverified. See [development email setup](emails/README.md) before testing delivery outside the Supabase organization.
 
 ## Open the frontend on Windows

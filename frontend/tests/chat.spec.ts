@@ -15,6 +15,7 @@ async function setup(page: Page, count = 0) {
     conflict: false,
     changed: false,
     blocked: false,
+    appendWhenLoadingEarlier: false,
     sourceReads: [] as number[],
     response: answer as unknown,
     turns: Array.from({ length: count }, (_, i) =>
@@ -60,6 +61,11 @@ async function setup(page: Page, count = 0) {
       expect(method).toBe('GET')
       const before = Number(url.searchParams.get('before') ?? Infinity)
       if (Number.isFinite(before)) state.sourceReads.push(before)
+      if (Number.isFinite(before) && state.appendWhenLoadingEarlier) {
+        state.appendWhenLoadingEarlier = false
+        state.conversation.revision++
+        state.turns.unshift(turn(state.conversation.revision, 'Question from another tab'))
+      }
       const rows = state.turns.filter((t) => t.revision < before)
       const turns = rows
         .slice(0, 5)
@@ -238,6 +244,24 @@ test('a conflict requires reload and does not resubmit the question', async ({ p
   await expect(page.getByRole('button', { name: 'Send question' })).toBeEnabled()
   await expect(page.getByRole('textbox', { name: 'Ask a question' })).toHaveValue('Question')
   expect(calls).toHaveLength(1)
+})
+
+test('reload restores a coherent chat when a new turn arrives during history pagination', async ({
+  page,
+}) => {
+  const { state, calls } = await setup(page, 7)
+  await open(page)
+  await expect(page.getByRole('article')).toHaveCount(5)
+
+  state.appendWhenLoadingEarlier = true
+  await page.getByRole('button', { name: 'Load earlier messages' }).click()
+  await expect(page.getByRole('alert')).toContainText('Reload')
+  await expect(page.getByRole('article')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Reload chat' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('article').last()).toContainText('Question from another tab')
+  expect(calls).toHaveLength(0)
 })
 
 test('revocation before opening the source removes private messages', async ({ page }) => {

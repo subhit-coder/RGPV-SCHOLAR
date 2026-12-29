@@ -102,13 +102,11 @@ async function image(page: Page) {
     ctx.fillText('2x + 3 = 11', 196, 160)
     return canvas.toDataURL().split(',')[1] ?? ''
   })
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'personal-name.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from(base64, 'base64'),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'personal-name.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(base64, 'base64'),
+  })
   await expect(page.getByRole('button', { name: 'Read question' })).toBeEnabled()
 }
 async function capture(page: Page, name: string) {
