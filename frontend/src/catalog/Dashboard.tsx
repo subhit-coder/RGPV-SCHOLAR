@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
+  ExternalLink,
   FileCheck2,
   Files,
   GraduationCap,
@@ -22,6 +23,7 @@ import type { Session } from '../auth/session'
 import type { Language } from '../content'
 import { Button, SearchField, Skeleton } from '../ui'
 import { matchingUnits, type Outline, type Unit } from './api'
+import { officialReferences } from './officialReferences'
 import { catalogText, type Labels } from './strings'
 import { useCatalog } from './useCatalog'
 import './dashboard.css'
@@ -266,6 +268,25 @@ function Syllabus({ outline, t }: { outline: Outline; t: Labels }) {
   )
 }
 
+function OfficialReferences({ t }: { t: Labels }) {
+  return (
+    <section className="catalog-references" aria-labelledby="catalog-references-heading">
+      <h3 id="catalog-references-heading">{t.officialReferences}</h3>
+      <p>{t.officialReferencesHint}</p>
+      <ul>
+        {officialReferences.map(({ href, label }) => (
+          <li key={href}>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {t[label]}
+              <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function Reader({ t, catalog: c }: { t: Labels; catalog: Catalog }) {
   if (c.stale)
     return (
@@ -293,6 +314,7 @@ function Reader({ t, catalog: c }: { t: Labels; catalog: Catalog }) {
           <RefreshCw size={16} />
           {t.check}
         </Button>
+        {c.branch.empty && <OfficialReferences t={t} />}
       </Message>
     )
   const subject = c.subjects.value

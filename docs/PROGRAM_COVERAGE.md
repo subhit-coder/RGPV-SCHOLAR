@@ -4,6 +4,10 @@ Use the [official Scheme/Syllabus portal](https://www.rgpv.ac.in/Uni/frm_ViewSch
 
 The only seeded catalog content is B.Tech reference metadata. The inventory does not import PDFs, syllabus units, test questions, or embeddings; it must not be exposed as if those materials exist. B.Tech entries already use more than one scheme. Other entries include engineering and technology, architecture/design/planning, pharmacy, computing applications, management, diploma and research. The [official ordinances](https://www.rgpv.ac.in/AboutRGTU/frm_ViewOrdinance.aspx) are a separate check on program, regulation, duration and applicability.
 
+## When the student catalog is empty
+
+The dashboard offers a small set of links to the university's pages and original PDFs while no app syllabi are published. The links are curated examples, not database entries or coverage claims. They are never downloaded, indexed, or displayed as papers by the application. Before adding a link, verify the official HTTPS host and the document's program, scheme, and term, and distinguish an exam scheme from a syllabus.
+
 ## Data model for the next import
 
 1. Add stable program IDs and documented scheme editions. Represent accepting cohorts or effective periods under the scheme. Keep the current IDs valid and map existing versions to their verified B.Tech schemes without relabeling the original source.
