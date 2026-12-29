@@ -13,10 +13,14 @@ The [AIML pilot](CATALOG.md) contains only two metadata drafts. Permission evide
 | Read effective, published syllabus outlines | Yes | Yes | Yes |
 | Inspect eligible private PDFs, pages, history and verified exam questions | No | Yes | Yes |
 | Check a page, correct text, reject, reopen or approve a document | No | Yes | Yes |
-| Upload files, edit the catalog or preview an outline for release | No | No | Yes |
+| Edit the catalog or preview an outline for release | No | No | Yes |
 | Publish or withdraw a revision | No | No | Yes |
 
-A staff role covers all eligible documents in this pilot. Admins can perform both review and release. No real account received either role during development. Use separate people when the institution requires independent review. Rights verification remains a human decision. Keep supporting material in a restricted inventory and enter only its reference.
+Only the separately designated uploader may upload new files; that account cannot review or release them. A staff role covers all eligible documents in this pilot. Admins can perform both review and release. No real account received either role during development. Use separate people when the institution requires independent review. Rights verification remains a human decision. Keep supporting material in a restricted inventory and enter only its reference.
+
+## Staff workspace
+
+Sign in with a verified reviewer or release administrator account, then use **Account → Academic review**. Select a private document to download the verified PDF, check extracted or corrected pages, record the permission evidence reference, and approve or reject. Reviewers cannot access the release controls. An administrator can attach an approved syllabus source to an existing draft, add the ordered units and topics, and explicitly confirm publication against a fresh preview. The uploader account has no access to this workspace. Course and scheme metadata creation, question-family management, and advanced corrections continue through the existing role-checked APIs.
 
 ## From upload to student visibility
 

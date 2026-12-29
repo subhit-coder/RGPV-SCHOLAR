@@ -1,0 +1,45 @@
+# Include after compose.yml and compose.supabase.yml only when worker credentials are ready.
+x-worker: &worker
+  image: scholar-ai-api:local
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  init: true
+  pids_limit: 128
+  profiles: [workers]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=128m
+  volumes:
+    - type: bind
+      source: "${SCHOLAR_CA_FILE:?An absolute path to the Supabase CA file is required}"
+      target: /run/db-ca.pem
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: "${SCHOLAR_ASSETS_DIR:?An absolute path to verified model assets is required}"
+      target: /run/scholar
+      read_only: true
+      bind:
+        create_host_path: false
+
+x-worker-settings: &worker-settings
+  APP_ENV: "${SCHOLAR_APP_ENV:-development}"
+  WEB_ORIGIN: "${SCHOLAR_WEB_ORIGIN:?Set the exact browser origin}"
+  SUPABASE_DB_CA: /run/db-ca.pem
+  SCHOLAR_TESSDATA: /run/scholar/tessdata
+  SCHOLAR_EMBEDDING_DIR: /run/scholar/embeddings
+
+services:
+  extraction:
+    <<: *worker
+    env_file:
+      - "${SCHOLAR_EXTRACTION_ENV_FILE:?An external extraction env file is required}"
+    environment: *worker-settings
+    command: ["python", "-m", "app.extraction.worker"]
+  indexing:
+    <<: *worker
+    env_file:
+      - "${SCHOLAR_INDEX_ENV_FILE:?An external indexing env file is required}"
+    environment: *worker-settings
+    command: ["python", "-m", "app.indexing.worker"]

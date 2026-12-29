@@ -10,6 +10,7 @@ const cookie = 'rgpv_refresh=fixture; HttpOnly; Path=/v1/auth; SameSite=Strict'
 async function fixture(page: Page, roles = ['student']) {
   const calls: string[] = []
   const options = { login: 200, me: 200, logout: 204, deliveryRestricted: false, otp: false }
+  const deferred: { recovery?: Promise<void> } = {}
   await page.context().route('**/v1/auth/**', async (route) => {
     const req = route.request()
     const op = new URL(req.url()).pathname.split('/').pop()
@@ -33,6 +34,7 @@ async function fixture(page: Page, roles = ['student']) {
     const body = req.postDataJSON()
     if (op === 'email-link') return route.fulfill({ headers, json: { verification_url: address } })
     if (op === 'register' || op === 'forgot-password') {
+      if (op === 'forgot-password') await deferred.recovery
       expect(body).toEqual(op === 'register' ? { email, password } : { email })
       if (op === 'register' && options.deliveryRestricted) {
         return route.fulfill({
@@ -86,7 +88,7 @@ async function fixture(page: Page, roles = ['student']) {
       })
     return route.abort()
   })
-  return { calls, options }
+  return { calls, options, deferred }
 }
 
 async function credentials(page: Page) {

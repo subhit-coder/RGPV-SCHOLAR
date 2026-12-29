@@ -53,6 +53,9 @@ test('password recovery uses an OTP, confirms locally and returns to login', asy
   const { calls } = await fixture(page)
   await page.goto('/login')
   await page.getByRole('link', { name: 'Forgot password?' }).click()
+  // The login form also has #email; wait for the recovery route before filling it.
+  await expect(page).toHaveURL(/forgot-password$/)
+  await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible()
   await page.locator('#email').fill(email)
   await submit(page)
   await expect(page).toHaveURL(/reset-password$/)
@@ -69,6 +72,39 @@ test('password recovery uses an OTP, confirms locally and returns to login', asy
   await expect(page).toHaveURL(/login$/)
   await expect(page.getByRole('status')).toContainText('Password updated')
   expect(calls).toEqual(['forgot-password', 'reset-password'])
+})
+
+test('a delayed recovery email does not redirect after leaving that form', async ({ page }) => {
+  const { calls, deferred } = await fixture(page)
+  let finish: () => void = () => {}
+  deferred.recovery = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  try {
+    await page.goto('/forgot-password')
+    await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible()
+    await page.locator('#email').fill(email)
+    await submit(page)
+    await expect.poll(() => calls.includes('forgot-password')).toBe(true)
+    await page.getByRole('link', { name: 'Back to sign in' }).click()
+    await expect(page).toHaveURL(/login$/)
+    const response = page.waitForResponse(
+      (result) =>
+        new URL(result.url()).pathname === '/v1/auth/forgot-password' && result.status() === 202,
+    )
+    finish()
+    await response
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        }),
+    )
+    await expect(page).toHaveURL(/login$/)
+    expect(calls).toEqual(['forgot-password'])
+  } finally {
+    finish()
+  }
 })
 
 test('login, reload with HttpOnly cookie, logout and reject a fresh protected entry', async ({

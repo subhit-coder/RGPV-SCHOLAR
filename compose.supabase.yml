@@ -1,0 +1,25 @@
+# Opt-in overlay. Never use a migration owner or service credentials in the web container.
+services:
+  api:
+    env_file:
+      - "${SCHOLAR_API_ENV_FILE:?An absolute path to an external API env file is required}"
+    environment:
+      APP_ENV: "${SCHOLAR_APP_ENV:-development}"
+      WEB_ORIGIN: "${SCHOLAR_WEB_ORIGIN:?Set the exact browser origin}"
+      SUPABASE_DB_CA: /run/db-ca.pem
+      SCHOLAR_TESSDATA: /run/scholar/tessdata
+      SCHOLAR_EMBEDDING_DIR: /run/scholar/embeddings
+      SCHOLAR_RAG_DIR: /run/scholar/rag
+    volumes:
+      - type: bind
+        source: "${SCHOLAR_CA_FILE:?An absolute path to the Supabase CA file is required}"
+        target: /run/db-ca.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${SCHOLAR_ASSETS_DIR:?An absolute path to verified model assets is required}"
+        target: /run/scholar
+        read_only: true
+        bind:
+          create_host_path: false

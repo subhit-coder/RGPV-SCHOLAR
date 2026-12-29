@@ -172,6 +172,34 @@ export class Session {
     return this.authorized('admin/documents', 'POST', signal, undefined, body)
   }
 
+  review(
+    path:
+      | `review/documents${string}`
+      | `admin/versions/${string}`
+      | `admin/documents/${string}`
+      | 'admin/versions'
+      | 'admin/units'
+      | 'admin/topics',
+    method: 'GET' | 'POST' | 'PATCH',
+    signal: AbortSignal,
+    params?: URLSearchParams,
+    body?: object,
+  ) {
+    return this.authorized(path, method, signal, params, body)
+  }
+
+  staffSource(id: string, signal: AbortSignal) {
+    if (!/^[a-f0-9-]{36}$/i.test(id)) throw new ApiError(422)
+    return this.authorized(
+      `review/documents/${id}/source`,
+      'GET',
+      signal,
+      undefined,
+      undefined,
+      true,
+    )
+  }
+
   recognize(image: File, signal: AbortSignal) {
     const form = new FormData()
     const type = image.type === 'image/jpeg' ? 'jpg' : image.type === 'image/png' ? 'png' : 'webp'
@@ -199,6 +227,7 @@ export class Session {
     signal: AbortSignal,
     params?: URLSearchParams,
     body?: object,
+    pdf = false,
   ): Promise<unknown> {
     if (this.snapshot.state !== 'active') throw new ApiError(401)
     const revision = this.generation
@@ -223,11 +252,27 @@ export class Session {
       method === 'DELETE'
         ? 204
         : method === 'POST' &&
-            (path === 'conversations' || path === 'uploads/images' || path === 'admin/documents')
+            (path === 'conversations' ||
+              path === 'uploads/images' ||
+              path === 'admin/documents' ||
+              path === 'admin/units' ||
+              path === 'admin/topics')
           ? 201
           : 200
+    if (
+      pdf &&
+      response.status === expected &&
+      response.headers.get('content-type')?.split(';')[0] !== 'application/pdf'
+    )
+      throw new ApiError(415)
     const data: unknown =
-      response.status === expected && expected !== 204 ? await response.json() : null
+      response.status === expected && expected !== 204
+        ? pdf
+          ? await response.blob()
+          : await response.json()
+        : null
+    if (data instanceof Blob && (data.size < 1 || data.size > 6 * 1024 * 1024))
+      throw new ApiError(413)
     signal.throwIfAborted()
     // An older response must never clear a newly verified session.
     if (revision !== this.generation) throw new ApiError(401)

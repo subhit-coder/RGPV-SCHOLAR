@@ -26,7 +26,7 @@ Revision `0004_admin` adds [staff routes and database controls](ADMIN.md). The s
 
 ## Private Storage
 
-The [server Storage key](STORAGE.md) has elevated project access and bypasses Storage RLS. Store it separately from publishable client configuration. The adapter targets only the saved project and a fixed private bucket. Never log headers or provider bodies. The upload, inventory and download routes enforce admin access. No user-supplied path or filename selects a remote object. A successful upload is always a draft.
+The [server Storage key](STORAGE.md) has elevated project access and bypasses Storage RLS. Store it separately from publishable client configuration. The adapter targets only the saved project and a fixed private bucket. Never log headers or provider bodies. New uploads are limited to the singleton verified uploader; private admin inventory and download routes remain separately restricted. No user-supplied path or filename selects a remote object. A successful upload is always a draft.
 
 The API bounds multipart bytes, limits concurrent work, probes PDFs in a disposable process without database or Storage environment variables, and verifies downloaded bytes. The parser still runs under the service OS identity. Add system-level isolation, malware scanning, limits for temporary disk, memory and CPU, transfer quotas and cleanup monitoring before production. Treat extracted text as untrusted. Neither checksum verification nor a rights declaration establishes approval for distribution.
 

@@ -15,7 +15,8 @@ import { Button, Skeleton } from './ui'
 const ChatPage = lazy(() => import('./chat/ChatPage'))
 const StudyPage = lazy(() => import('./study/StudyPage'))
 const AdminPage = lazy(() => import('./admin/AdminPage'))
-const protectedPages = ['dashboard', 'chat', 'pyq', 'photo', 'admin'] as const
+const StaffPage = lazy(() => import('./staff/StaffPage'))
+const protectedPages = ['dashboard', 'chat', 'pyq', 'photo', 'admin', 'staff'] as const
 
 function Brand() {
   return (
@@ -249,15 +250,19 @@ export function App() {
     document.documentElement.lang = language
     const title = screen
       ? authText[language][screen]
-      : page === 'admin'
-        ? adminText[language].heading
-        : page === 'pyq' || page === 'photo'
-          ? catalogText[language][page]
-          : page
-            ? authText[language][page]
-            : location.pathname === '/status'
-              ? t.service
-              : t.missing
+      : page === 'staff'
+        ? language === 'hi'
+          ? 'शैक्षणिक समीक्षा'
+          : 'Academic review'
+        : page === 'admin'
+          ? adminText[language].heading
+          : page === 'pyq' || page === 'photo'
+            ? catalogText[language][page]
+            : page
+              ? authText[language][page]
+              : location.pathname === '/status'
+                ? t.service
+                : t.missing
     document.title =
       location.pathname === '/' ? `RGPV Scholar AI — ${t.badge}` : `${title} | RGPV Scholar AI`
   }, [language, t, screen, page, location.pathname])
@@ -303,6 +308,13 @@ export function App() {
                       />
                     ) : name === 'admin' ? (
                       <AdminPage
+                        key={state.user.id}
+                        user={state.user}
+                        session={session}
+                        language={language}
+                      />
+                    ) : name === 'staff' ? (
+                      <StaffPage
                         key={state.user.id}
                         user={state.user}
                         session={session}
