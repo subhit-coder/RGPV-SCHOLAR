@@ -35,6 +35,8 @@ docker compose -f compose.yml -f compose.supabase.yml up --build --wait
 curl -fsS http://127.0.0.1:8080/health/ready
 ```
 
+Readiness checks for the application’s required database views, not just TCP or SQL connectivity. A reachable database on an older schema may still return HTTP 503. Check the migration and restricted role grants before treating that as a networking issue.
+
 Then explicitly verify the extraction and indexing workers with the `--check` commands; these do not claim jobs:
 
 ```bash

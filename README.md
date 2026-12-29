@@ -18,7 +18,7 @@ npm.cmd ci --ignore-scripts
 npm.cmd run dev
 ```
 
-Open [RGPV Scholar AI](http://127.0.0.1:5173/). The public overview needs no credentials. For [sign-in](http://127.0.0.1:5173/login), use `.\scripts\supabase-dev.ps1 -Action Serve` from another terminal in the repository root after [development Auth setup](docs/AUTH.md#development-setup). The [service status page](http://127.0.0.1:5173/status) checks only FastAPI liveness. Stop each process with Ctrl+C.
+Open [RGPV Scholar AI](http://127.0.0.1:5173/). The public overview needs no credentials. For [sign-in](http://127.0.0.1:5173/login), use `.\scripts\supabase-dev.ps1 -Action Serve` from another terminal in the repository root after [development Auth setup](docs/AUTH.md#development-setup). The [service status page](http://127.0.0.1:5173/status) reports FastAPI liveness and database readiness separately. Neither check verifies that student content has been published. Stop each process with Ctrl+C.
 
 ## Connect a development database
 

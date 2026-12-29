@@ -5,22 +5,33 @@ import type { Copy } from './content'
 import { apiOrigin } from './origin'
 import { Button, Notice, Skeleton } from './ui'
 
-export async function checkHealth(signal: AbortSignal) {
-  const url = `${apiOrigin(import.meta.env.VITE_API_ORIGIN)}/health/live`
+export async function checkHealth(signal: AbortSignal, check: 'live' | 'ready' = 'live') {
+  const url = `${apiOrigin(import.meta.env.VITE_API_ORIGIN)}/health/${check}`
   const res = await fetch(url, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
     cache: 'no-store',
     credentials: 'omit',
     redirect: 'error',
   })
-  if (res.status !== 200 || (await res.json())?.status !== 'ok') throw new Error('API unavailable')
+  const expected = check === 'live' ? 'ok' : 'ready'
+  if (res.status !== 200 || (await res.json())?.status !== expected) {
+    throw new Error('Health check unavailable')
+  }
   return true
 }
 
+async function checkService(signal: AbortSignal) {
+  const [live, ready] = await Promise.allSettled([
+    checkHealth(signal),
+    checkHealth(signal, 'ready'),
+  ])
+  return { live: live.status === 'fulfilled', ready: ready.status === 'fulfilled' }
+}
+
 export function ServiceStatus({ t }: { t: Copy }) {
-  const { isFetching, isSuccess, refetch } = useQuery({
-    queryKey: ['health', 'live'],
-    queryFn: ({ signal }) => checkHealth(signal),
+  const { isFetching, data, refetch } = useQuery({
+    queryKey: ['health', 'service'],
+    queryFn: ({ signal }) => checkService(signal),
     retry: false,
     networkMode: 'always',
     refetchOnWindowFocus: false,
@@ -35,7 +46,18 @@ export function ServiceStatus({ t }: { t: Copy }) {
         {isFetching ? (
           <Skeleton label={t.checking} />
         ) : (
-          <Notice title={isSuccess ? t.online : t.offline} tone={isSuccess ? 'success' : 'error'} />
+          <>
+            <Notice
+              title={data?.live ? t.online : t.offline}
+              tone={data?.live ? 'success' : 'error'}
+            />
+            {data?.live && (
+              <Notice
+                title={data.ready ? t.dbReady : t.dbUnavailable}
+                tone={data.ready ? 'success' : 'error'}
+              />
+            )}
+          </>
         )}
         <div className="flex justify-center flex-wrap gap-3">
           <Link className="button secondary" to="/">

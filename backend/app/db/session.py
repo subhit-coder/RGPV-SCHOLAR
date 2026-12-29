@@ -6,6 +6,16 @@ from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from app.core.config import Settings
 
+# Verify query contracts using the same restricted login as the web API.
+# A false predicate checks relations and grants without fetching records or a session.
+API_SCHEMA_PROBE = text("""
+    SELECT 1 FROM scholar.catalog_versions WHERE false
+    UNION ALL SELECT 1 FROM scholar.catalog_outline WHERE false
+    UNION ALL SELECT 1 FROM scholar.pyq_questions WHERE false
+    UNION ALL SELECT 1 FROM scholar.upload_receipts WHERE false
+    UNION ALL SELECT 1
+""")
+
 
 def build_engine(settings: Settings) -> Engine | None:
     """Configure a lazy engine only when the complete database group is present."""
@@ -36,13 +46,15 @@ def build_engine(settings: Settings) -> Engine | None:
     )
 
 
-def readiness_error(engine: Engine | None) -> str | None:
+def readiness_error(engine: Engine | None, *, require_api_schema: bool = False) -> str | None:
     """Return a safe diagnostic code for the CLI. Never return driver exception text."""
     if engine is None:
         return "not_configured"
     try:
         with engine.connect() as connection:
             if connection.scalar(text("SELECT 1")) != 1:
+                return "unexpected_result"
+            if require_api_schema and connection.scalar(API_SCHEMA_PROBE) != 1:
                 return "unexpected_result"
     except PoolTimeout:
         return "pool_timeout"

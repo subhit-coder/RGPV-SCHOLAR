@@ -6,11 +6,11 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy import event
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from app.core.config import Settings
 from app.db.check import main
-from app.db.session import build_engine
+from app.db.session import build_engine, readiness_error
 from app.main import create_app
 
 SYNTHETIC_PASSWORD = "test-only:@/%+#"
@@ -110,3 +110,44 @@ def test_cli_invalid_configuration_redacts_password(
     monkeypatch.setenv("SUPABASE_DB_PASSWORD", SYNTHETIC_PASSWORD)
     assert main() == 2
     assert SYNTHETIC_PASSWORD not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("schema_available", [False, True])
+def test_api_readiness_requires_student_and_uploader_views(
+    monkeypatch: pytest.MonkeyPatch, schema_available: bool
+) -> None:
+    class Probe:
+        statements: list[str]
+
+        def __init__(self) -> None:
+            self.statements = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def scalar(self, statement):
+            sql = str(statement)
+            self.statements.append(sql)
+            if sql == "SELECT 1":
+                return 1
+            for view in ("catalog_versions", "catalog_outline", "pyq_questions", "upload_receipts"):
+                assert f"scholar.{view} WHERE false" in sql
+            if not schema_available:
+                raise ProgrammingError(sql, None, RuntimeError("missing private view"))
+            return 1
+
+    probe = Probe()
+    with TestClient(create_app(database_settings())) as client:
+        engine = client.app.state.db_engine
+        monkeypatch.setattr(engine, "connect", lambda: probe)
+        # The pre-migration CLI intentionally still checks the connection only.
+        assert readiness_error(engine) is None
+        assert probe.statements == ["SELECT 1"]
+        assert client.get("/health/live").status_code == 200
+        response = client.get("/health/ready")
+        assert response.status_code == (200 if schema_available else 503)
+        assert response.json() == {"status": "ready" if schema_available else "unavailable"}
+        assert len(probe.statements) == 3
