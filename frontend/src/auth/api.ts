@@ -36,7 +36,7 @@ export type Account = {
   id: string
   display_name: string | null
   language: string
-  roles: ('student' | 'reviewer' | 'admin')[]
+  roles: ('student' | 'reviewer' | 'admin' | 'uploader')[]
 }
 export type Credentials = { access_token: string; expires_in: number }
 
@@ -172,7 +172,7 @@ export async function account(bearer: string): Promise<Account> {
     typeof user.language !== 'string' ||
     !Array.isArray(user.roles) ||
     !user.roles.length ||
-    user.roles.some((role) => !['student', 'reviewer', 'admin'].includes(role))
+    user.roles.some((role) => !['student', 'reviewer', 'admin', 'uploader'].includes(role))
   )
     throw new AuthError('offline')
   return user

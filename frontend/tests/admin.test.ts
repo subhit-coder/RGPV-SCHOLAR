@@ -28,16 +28,9 @@ describe('authorized PDF upload contract', () => {
     expect(form.has('document_id')).toBe(false)
   })
 
-  it('in a revision preserves the original document ID, title and kind', () => {
-    const form = buildUpload(fields(), documentRow(row))
-    expect(Object.fromEntries(form)).toMatchObject({
-      document_id: row.document_id,
-      title: row.title,
-      kind: row.kind,
-    })
-    expect(documentRow({ ...row, publication_status: 'superseded' }).publication_status).toBe(
-      'superseded',
-    )
+  it('decodes a private receipt and rejects unsupported publication states', () => {
+    expect(documentRow(row).publication_status).toBe('unpublished')
+    expect(() => documentRow({ ...row, publication_status: 'unknown' })).toThrow()
   })
 
   it('rejects non-PDFs, empty files, and credential-bearing citations', () => {

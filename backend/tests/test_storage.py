@@ -1,5 +1,6 @@
 """Private PDF contracts. Provider requests are intercepted in offline tests."""
 
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from hashlib import sha256
 from types import SimpleNamespace
@@ -13,6 +14,8 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 
+from app.api import admin as admin_api
+from app.api import review as review_api
 from app.api.auth import current_account, identity
 from app.auth.provider import Identity
 from app.core.config import Settings
@@ -109,7 +112,8 @@ def test_storage_requires_authorized_user(admin):
     assert admin.get(f"{PATH}/{TICKET}/download").status_code == 403
 
 
-def test_admin_upload(admin, monkeypatch):
+def test_authorized_uploader(admin, monkeypatch):
+    admin.app.dependency_overrides[current_account] = lambda: SimpleNamespace(roles=["uploader"])
     save = Mock(
         return_value=DocumentInfo(
             id=TICKET,
@@ -139,7 +143,50 @@ def test_admin_upload(admin, monkeypatch):
     )
 
 
+def test_uploader_can_only_submit_new_documents(admin, monkeypatch):
+    @contextmanager
+    def unauthorized_connection(*_):
+        yield Mock(scalar=lambda _: None)
+
+    monkeypatch.setattr(admin_api, "request_connection", unauthorized_connection)
+    monkeypatch.setattr(review_api, "request_connection", unauthorized_connection)
+    admin.app.dependency_overrides[current_account] = lambda: SimpleNamespace(roles=["uploader"])
+    save = Mock(
+        return_value=DocumentInfo(
+            id=TICKET,
+            document_id=uuid4(),
+            title="Synthetic",
+            kind="exam",
+            revision=1,
+            review_status="draft",
+            publication_status="unpublished",
+            created_at=datetime.now(UTC),
+            byte_size=len(DATA),
+            page_count=1,
+        )
+    )
+    monkeypatch.setattr(service, "upload", save)
+    files = {"file": ("unit.pdf", DATA, PDF)}
+    assert admin.post(PATH, headers=HDR, files=files, data=META).status_code == 201
+    assert (
+        admin.post(
+            PATH, headers=HDR, files=files, data=META | {"document_id": str(uuid4())}
+        ).status_code
+        == 403
+    )
+    assert save.call_count == 1
+    admin.app.dependency_overrides[current_account] = lambda: SimpleNamespace(roles=["admin"])
+    assert admin.post(PATH, headers=HDR, files=files, data=META).status_code == 403
+    admin.app.dependency_overrides[current_account] = lambda: SimpleNamespace(roles=["uploader"])
+    assert admin.get(PATH).status_code == 403
+    assert admin.get(f"{PATH}/{TICKET}/download").status_code == 403
+    assert admin.get("/v1/admin/branches").status_code == 403
+    assert admin.get("/v1/review/documents").status_code == 403
+    assert admin.post(f"{PATH}/{TICKET}/publish", headers=HDR, json={}).status_code == 403
+
+
 def test_limits_and_missing_storage(admin):
+    admin.app.dependency_overrides[current_account] = lambda: SimpleNamespace(roles=["uploader"])
     assert admin.post(PATH, headers=HDR, content=b"bad").status_code == 415
     headers = HDR | {
         "Content-Type": "multipart/form-data; boundary=x",
@@ -266,20 +313,22 @@ def test_server_secrets_are_masked_and_not_interchangeable():
         Settings(_env_file=None, supabase_storage_key="sb_publishable_example")
 
 
-def test_revision_upload_preserves_document_id_and_hides_provider_error(admin, monkeypatch):
+def test_intake_hides_provider_error(admin, monkeypatch):
+    admin.app.dependency_overrides[current_account] = lambda: SimpleNamespace(roles=["uploader"])
     save = Mock(side_effect=StorageError("provider-private"))
     monkeypatch.setattr(service, "upload", save)
     response = admin.post(
         PATH,
         headers=HDR,
-        data=META | {"document_id": str(TICKET)},
+        data=META,
         files={"file": ("test.pdf", DATA, PDF)},
     )
-    assert save.call_args.args[3].document_id == TICKET
+    assert save.call_args.args[3].document_id is None
     assert response.status_code == 503 and "provider-private" not in response.text
 
 
 def test_overlapping_uploads_are_bounded(admin):
+    admin.app.dependency_overrides[current_account] = lambda: SimpleNamespace(roles=["uploader"])
     slots = admin.app.state.upload_slots
     with slots, slots:
         result = admin.post(PATH, headers=HDR)

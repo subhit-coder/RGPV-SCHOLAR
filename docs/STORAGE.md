@@ -2,7 +2,7 @@
 
 ## Development scope
 
-Admins can upload authorized syllabus, exam and notes PDFs. Each successful upload creates a draft revision with a rights reference, an audit event and a queued extraction job. The [Module 8 worker](EXTRACTION.md) processes this queue before [academic review and publication](REVIEW.md). The two AIML semester 5 pilot references remain metadata only. Permission evidence and a reviewer are still pending.
+Only the designated uploader account can add new authorized syllabus, exam and notes PDFs. Admins can inspect and download registered files, but the admin role alone cannot upload. Each successful upload creates a draft revision with a rights reference, an audit event and a queued extraction job. The [Module 8 worker](EXTRACTION.md) processes this queue before [academic review and publication](REVIEW.md). The two AIML semester 5 pilot references remain metadata only. Permission evidence and a reviewer are still pending.
 
 The private `scholar-academic` bucket accepts `application/pdf` up to 6 MiB (6,291,456 bytes). This is a project limit for small [standard uploads](https://supabase.com/docs/guides/storage/uploads/standard-uploads). Larger scanned papers may need resumable uploads later. The backend currently accepts 1–500 pages. Larger or complex files can be rejected during validation.
 

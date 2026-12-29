@@ -25,7 +25,7 @@ def upload(
     storage.put_once(ticket, data)
     storage.download(ticket, digest, len(data))
     version = repo.command(engine, user, repo.COMPLETE, ticket=ticket, meta=meta)
-    return repo.DocumentInfo.model_validate(repo.get(engine, user, version))
+    return repo.receipt(engine, user, version)
 
 
 def download(engine: sa.Engine, user: Identity, storage: Storage, version: UUID) -> bytes:

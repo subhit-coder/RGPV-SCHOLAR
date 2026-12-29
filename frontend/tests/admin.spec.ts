@@ -3,7 +3,6 @@ import { credentials, fixture, submit } from './authFixture'
 
 const firstId = '77d00631-6309-4886-a863-42f1f502a793'
 const groupId = 'aba01702-237e-491d-9baa-e42475e33f1d'
-const secondId = '5db91b43-2e59-490e-88a8-3ceceb25e135'
 const title = 'QA fixture: previous-year paper'
 const rights = 'Test fixture only; no real document.'
 const first = {
@@ -16,7 +15,7 @@ const first = {
   publication_status: 'unpublished',
 }
 
-async function setup(page: Page, roles = ['admin']) {
+async function setup(page: Page, roles = ['uploader']) {
   await fixture(page, roles)
   const state = {
     reads: 0,
@@ -59,14 +58,8 @@ async function setup(page: Page, roles = ['admin']) {
     expect(data('rights')).toBe(rights)
     state.writes.push(multipart)
     if (state.failure) return respond({ detail: 'Private backend diagnostic' }, state.failure)
-    const append = !!data('document_id')
-    if (append) expect(data('document_id')).toBe(groupId)
-    const receipt = {
-      ...first,
-      title: data('title'),
-      kind: kind as string,
-      ...(append ? { id: secondId, revision: 2 } : {}),
-    }
+    expect(data('document_id')).toBeUndefined()
+    const receipt = { ...first, title: data('title'), kind: kind as string }
     state.items.unshift(receipt as typeof first)
     return respond(receipt, 201)
   })
@@ -86,28 +79,20 @@ async function file(page: Page, mimeType = 'application/pdf') {
   })
 }
 
-test('admin signs in, saves a paper, then appends a private revision without a publication request', async ({
+test('designated uploader signs in and gets a private paper receipt without reading inventory', async ({
   page,
 }) => {
   const state = await setup(page)
   await signIn(page)
   await page.getByRole('link', { name: 'Admin uploads' }).click()
-  await expect(page.getByText('No documents have been uploaded yet.')).toBeVisible()
+  await expect(page.getByText(/Your account can submit new PDFs only/)).toBeVisible()
   await page.getByLabel('Document title').fill(title)
   await page.getByLabel('Reuse permission reference').fill(rights)
   await file(page)
   await page.getByRole('button', { name: 'Save private draft' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Private draft saved' })).toBeVisible()
-  await expect(page.getByText('Review: Draft · Visibility: Unpublished')).toBeVisible()
-  await page.getByRole('button', { name: 'Add revision' }).click()
-  await expect(page.getByRole('heading', { name: 'Add a revision' })).toBeVisible()
-  await page.getByLabel('Reuse permission reference').fill(rights)
-  await file(page)
-  await page.getByRole('button', { name: 'Save private draft' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Revision 2' })).toBeVisible()
-  expect(state.writes).toHaveLength(2)
-  expect(state.writes[0]).not.toContain('name="document_id"')
-  expect(state.writes[1]).toContain(groupId)
+  await expect(page.getByRole('status')).toContainText('Private draft saved')
+  expect(state.writes).toHaveLength(1)
+  expect(state.reads).toBe(0)
 })
 
 test('student cannot open the form, including by typing the URL', async ({ page }) => {
@@ -115,20 +100,33 @@ test('student cannot open the form, including by typing the URL', async ({ page 
   await signIn(page)
   await expect(page.getByRole('link', { name: 'Admin uploads' })).toHaveCount(0)
   await page.goto('/admin')
-  await expect(page.getByRole('alert')).toContainText('Admin access required')
+  await expect(page.getByRole('alert')).toContainText('access required')
   await expect(page.getByLabel('PDF file')).toHaveCount(0)
   expect(state.reads).toBe(0)
   expect(state.writes).toHaveLength(0)
 })
 
-test('server-side denial overrides a stale admin profile', async ({ page }) => {
+test('a full admin without the uploader binding never sees the form', async ({ page }) => {
+  const state = await setup(page, ['admin'])
+  await signIn(page)
+  await expect(page.getByRole('link', { name: 'Admin uploads' })).toHaveCount(0)
+  await page.goto('/admin')
+  await expect(page.getByRole('alert')).toContainText('Uploader access required')
+  expect(state.writes).toHaveLength(0)
+})
+
+test('server-side denial overrides a stale uploader profile', async ({ page }) => {
   const state = await setup(page)
-  state.status = 403
+  state.failure = 403
   await signIn(page)
   await page.getByRole('link', { name: 'Admin uploads' }).click()
-  await expect(page.getByRole('alert')).toContainText('Admin access required')
+  await page.getByLabel('Document title').fill(title)
+  await page.getByLabel('Reuse permission reference').fill(rights)
+  await file(page)
+  await page.getByRole('button', { name: 'Save private draft' }).click()
+  await expect(page.getByRole('alert')).toContainText('Uploader access required')
   await expect(page.getByLabel('PDF file')).toHaveCount(0)
-  expect(state.reads).toBeGreaterThan(0)
+  expect(state.writes).toHaveLength(1)
 })
 
 test('mobile syllabus intake validates file type and reports a duplicate safely', async ({
@@ -139,7 +137,6 @@ test('mobile syllabus intake validates file type and reports a duplicate safely'
   state.failure = 409
   await signIn(page)
   await page.getByRole('link', { name: 'Admin uploads' }).click()
-  await expect(page.getByText('No documents have been uploaded yet.')).toBeVisible()
   await page.getByLabel('Document type').selectOption('syllabus')
   await page.getByLabel('Document title').fill('QA fixture: syllabus')
   await page.getByLabel('Reuse permission reference').fill(rights)

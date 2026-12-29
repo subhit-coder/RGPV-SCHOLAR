@@ -112,6 +112,7 @@ To test a new environment from a populated local wheel cache, run this from `bac
 - [Authentication setup](docs/AUTH.md)
 - [Academic catalog and AIML pilot](docs/CATALOG.md)
 - [Admin uploads, API setup and verification](docs/ADMIN.md)
+- [Official RGPV program inventory and coverage boundaries](docs/PROGRAM_COVERAGE.md)
 - [Private document setup and verification](docs/STORAGE.md)
 - [PDF extraction, OCR and retry guide](docs/EXTRACTION.md)
 - [Review, exam verification and publication guide](docs/REVIEW.md)

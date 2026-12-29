@@ -168,8 +168,8 @@ export class Session {
     return this.authorized(`pyq/${mode}`, 'GET', signal, params)
   }
 
-  adminDocuments(signal: AbortSignal, params?: URLSearchParams, body?: FormData) {
-    return this.authorized('admin/documents', body ? 'POST' : 'GET', signal, params, body)
+  uploadAcademicPdf(body: FormData, signal: AbortSignal) {
+    return this.authorized('admin/documents', 'POST', signal, undefined, body)
   }
 
   recognize(image: File, signal: AbortSignal) {

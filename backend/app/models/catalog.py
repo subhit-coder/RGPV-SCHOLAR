@@ -22,7 +22,9 @@ class Profile(Created, Base):
 class Role(Base):
     __tablename__ = "roles"
     name: Mapped[str] = mapped_column(primary_key=True)
-    __table_args__ = (sa.CheckConstraint("name IN ('student','reviewer','admin')", name="role"),)
+    __table_args__ = (
+        sa.CheckConstraint("name IN ('student','reviewer','admin','uploader')", name="role"),
+    )
 
 
 class UserRole(Created, Base):
@@ -36,6 +38,21 @@ class UserRole(Created, Base):
 class CatalogEntry(Record):
     code: Mapped[str] = mapped_column(sa.String(64), unique=True)
     name: Mapped[str]
+
+
+class UploadAuthorization(Base):
+    """Singleton operator binding. Never exposed through the API."""
+
+    __tablename__ = "upload_authorization"
+    singleton: Mapped[bool] = mapped_column(primary_key=True, server_default=sa.true())
+    user_id: Mapped[UUID] = mapped_column(
+        sa.ForeignKey("scholar.profiles.id", ondelete="CASCADE"), unique=True
+    )
+    email: Mapped[str]
+    __table_args__ = (
+        sa.CheckConstraint("singleton", name="singleton"),
+        sa.CheckConstraint("email=lower(btrim(email)) AND email<>''", name="normalized_email"),
+    )
 
 
 class Branch(CatalogEntry, Base):

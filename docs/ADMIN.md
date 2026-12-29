@@ -8,12 +8,13 @@ The development pilot has two private references. AL-502 Database Management Sys
 
 ## Upload from the website
 
-1. Sign in with an existing Scholar AI account that has been explicitly assigned the admin role. From **Account**, open **Admin uploads** (route `/admin`). The account link is hidden for students and reviewers. The server rechecks admin access on every list and upload request.
-2. Select **Syllabus** or **Previous-year paper**, enter a descriptive title, record the permission or licence reference, optionally cite the official HTTPS source, and select one authorized PDF up to 6 MiB. Choose **Save private draft**.
-3. Check the saved revision and the uploaded revisions list. The PDF goes to private Storage and extraction is queued. **Add revision** creates a new version in the same document instead of replacing an older file. Use **Refresh list** before retrying an upload whose outcome is uncertain.
-4. Upload does not attach a document to a student selector, modify the existing syllabus, or publish anything. Review the extracted pages and permissions, verify course/scheme and exam details, then use the separate [review and publication workflow](REVIEW.md). No admin role is created by this feature; the development bucket and the server-side Storage settings must already be configured.
+An intake account has **uploader**, not **admin**. The singleton database binding pins the verified login UUID and normalized email. The application checks both on every upload. The uploader has no private list, download, replacement, review, publish, catalog edit or role management access. A separate staff account may review or publish, but the legacy admin role alone cannot upload. If the designated login changes its email, the upload check fails closed.
 
-Browser contract tests use synthetic fixture files and intercept the API at the browser boundary: `npm run test:e2e -- admin.spec.ts`. To validate real private Storage in an authorized development project, follow [the Storage runbook](STORAGE.md).
+1. Deploy the compatible frontend/backend and apply the reviewed Alembic migration `0013_uploader` before assigning live access. Have the owner identify the one verified Scholar AI login. The operator must confirm exactly one active, email-verified Auth user with an existing profile, and no admin or reviewer grant on the account. Assign the uploader role and its singleton binding together in one privileged, verified transaction. Do not grant these writes to the app, replace a binding, store a password in SQL, or hard-code the owner's address in Git.
+2. Sign in and choose **Account → Admin uploads**. Select the document type, title, reuse permission reference, optional official HTTPS source and one authorized PDF up to 6 MiB.
+3. Choose **Save private draft**. A receipt confirms a new document was registered and extraction queued. It does not replace an existing syllabus, attach the record to a course, or publish anything. A separate reviewer verifies the source and the applicable program and scheme before the separate [review and publication workflow](REVIEW.md).
+
+Browser contract tests use synthetic fixtures and intercept the API at the browser boundary: `npm run test:e2e -- admin.spec.ts`. To validate real private Storage, use a dedicated unbound development project and follow the [Storage runbook](STORAGE.md). The verifier refuses to run against a project that already has a designated uploader.
 
 ## Request lifecycle
 

@@ -327,12 +327,14 @@ function AccountPanel({ t, session, signedOut }: Props & { signedOut: () => void
               <ArrowRight size={18} />
             </Link>
           )}
-          {!pending && view.user.roles.includes('admin') && (
-            <Link className="button secondary w-full mt-3" to="/admin">
-              {adminText[t === authText.hi ? 'hi' : 'en'].heading}
-              <ArrowRight size={18} />
-            </Link>
-          )}
+          {!pending &&
+            view.user.roles.includes('uploader') &&
+            !view.user.roles.some((role) => role === 'admin' || role === 'reviewer') && (
+              <Link className="button secondary w-full mt-3" to="/admin">
+                {adminText[t === authText.hi ? 'hi' : 'en'].heading}
+                <ArrowRight size={18} />
+              </Link>
+            )}
         </>
       )}
       {view.state === 'error' && (
@@ -404,107 +406,13 @@ export function AuthScreen({ t, session, screen }: Props & { screen: Screen }) {
               notice={flash}
               onReset={() => finish('afterReset')}
             />
-  …1397 tokens truncated…) {
-    return this.authorized(`pyq/${mode}`, 'GET', signal, params)
-  }
-
-  adminDocuments(signal: AbortSignal, params?: URLSearchParams, body?: FormData) {
-    return this.authorized('admin/documents', body ? 'POST' : 'GET', signal, params, body)
-  }
-
-  recognize(image: File, signal: AbortSignal) {
-    const form = new FormData()
-    const type = image.type === 'image/jpeg' ? 'jpg' : image.type === 'image/png' ? 'png' : 'webp'
-    form.set('image', image, `question.${type}`)
-    return this.authorized('uploads/images', 'POST', signal, undefined, form)
-  }
-
-  solveImage(body: object, signal: AbortSignal) {
-    return this.authorized('vision/solve', 'POST', signal, undefined, body)
-  }
-
-  chat(
-    path: ChatPath,
-    method: Method,
-    signal: AbortSignal,
-    params?: URLSearchParams,
-    body?: object,
-  ) {
-    return this.authorized(path, method, signal, params, body)
-  }
-
-  private async authorized(
-    path: string,
-    method: Method,
-    signal: AbortSignal,
-    params?: URLSearchParams,
-    body?: object,
-  ): Promise<unknown> {
-    if (this.snapshot.state !== 'active') throw new ApiError(401)
-    const revision = this.generation
-    const origin = apiOrigin(import.meta.env.VITE_API_ORIGIN)
-    const query = params?.size ? `?${params}` : ''
-    const multipart = body instanceof FormData
-    const response = await fetch(`${origin}/v1/${path}${query}`, {
-      method,
-      body: multipart ? body : body ? JSON.stringify(body) : undefined,
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        ...(method !== 'GET' ? { 'X-Scholar-Client': 'web' } : {}),
-        ...(body && !multipart ? { 'Content-Type': 'application/json' } : {}),
-      },
-      credentials: 'omit',
-      cache: 'no-store',
-      redirect: 'error',
-      referrerPolicy: 'no-referrer',
-      signal,
-    })
-    const expected =
-      method === 'DELETE'
-        ? 204
-        : method === 'POST' &&
-            (path === 'conversations' || path === 'uploads/images' || path === 'admin/documents')
-          ? 201
-          : 200
-    const data: unknown =
-      response.status === expected && expected !== 204 ? await response.json() : null
-    signal.throwIfAborted()
-    // An older response must never clear a newly verified session.
-    if (revision !== this.generation) throw new ApiError(401)
-    if (response.status === 401) this.end()
-    if (response.status !== expected) throw new ApiError(response.status)
-    return data
-  }
-
-  async logout() {
-    ++this.generation
-    window.clearTimeout(this.timer)
-    try {
-      await locked(async () => {
-        let token = this.token
-        if (!token || this.expiresAt <= Date.now()) token = (await grant('refresh')).access_token
-        try {
-          await revoke(token)
-        } catch (error) {
-          if (!(error instanceof AuthError) || error.reason !== 'expired') throw error
-          await revoke((await grant('refresh')).access_token)
-        }
-        this.end()
-      })
-    } catch (error) {
-      if (error instanceof AuthError && error.reason === 'expired') {
-        this.end()
-        return
-      }
-      this.emit({ state: 'error', reason: error instanceof AuthError ? error.reason : 'offline' })
-      throw error
-    }
-  }
-
-  async changePassword(proof: Proof, password: string) {
-    await locked(async () => {
-      await reset(proof, password)
-      this.end()
-    })
-  }
+          )}
+        </div>
+      </div>
+      <p className="auth-safety inline-flex items-center gap-2">
+        <ShieldCheck size={16} />
+        {t.safety}
+      </p>
+    </main>
+  )
 }

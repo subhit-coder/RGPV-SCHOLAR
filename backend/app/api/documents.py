@@ -1,4 +1,4 @@
-"""Admin PDF endpoints. Authorize before consuming multipart bodies."""
+"""Private PDF endpoints. Authorize before consuming multipart bodies."""
 
 import asyncio
 from collections.abc import AsyncGenerator
@@ -107,7 +107,7 @@ def documents(db: Database, query: Annotated[repo.Filter, Query()]) -> Page[repo
     "/documents",
     status_code=201,
     openapi_extra=FORM,
-    dependencies=[Depends(write_guard), Depends(require_roles("admin"))],
+    dependencies=[Depends(write_guard), Depends(require_roles("uploader"))],
 )
 async def upload_pdf(request: Request, user: User) -> repo.DocumentInfo:
     storage = storage_client(request)
@@ -120,6 +120,8 @@ async def upload_pdf(request: Request, user: User) -> repo.DocumentInfo:
                 meta, data = await read_form(request)
         except TimeoutError:
             raise HTTPException(408, "Upload timed out") from None
+        if meta.document_id is not None:
+            raise HTTPException(403, "Uploader can only add new documents")
         return await run_in_threadpool(
             service.upload, request.app.state.db_engine, user, storage, meta, data
         )

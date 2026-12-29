@@ -23,7 +23,7 @@ def migration_config(output: StringIO) -> Config:
 def test_model_scope_and_auth_reference() -> None:
     configure_mappers()
     tables = Base.metadata.sorted_tables
-    assert len(tables) == 30
+    assert len(tables) == 31
     assert all(t.schema == "scholar" and len(t.primary_key.columns) for t in tables)
     links = [
         fk.target_fullname
@@ -38,7 +38,13 @@ def test_baseline_matches_postgresql_model_ddl() -> None:
     # Keep the initial snapshot immutable. Compare later revisions to migrated PostgreSQL.
     statements = []
     for table in Base.metadata.sorted_tables:
-        if table.name in {"upload_tickets", "review_events", "index_plans", "chunk_spans"}:
+        if table.name in {
+            "upload_tickets",
+            "review_events",
+            "index_plans",
+            "chunk_spans",
+            "upload_authorization",
+        }:
             continue  # Verified against the corresponding later revision.
         ddl = CreateTable(table)
         later = {
@@ -60,6 +66,11 @@ def test_baseline_matches_postgresql_model_ddl() -> None:
         sql = str(ddl.compile(dialect=dialect())).replace(
             "embedding VECTOR ", "embedding extensions.vector "
         )
+        if "CREATE TABLE scholar.roles" in sql:
+            sql = sql.replace(
+                "name IN ('student','reviewer','admin','uploader')",
+                "name IN ('student','reviewer','admin')",
+            )
         assert sql.split() == stored.removesuffix(";").split()
 
 
@@ -72,12 +83,12 @@ def test_upgrade_renders_without_credentials() -> None:
     assert sql.strip().startswith("BEGIN;")
     assert sql.strip().endswith("COMMIT;")
     assert "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions" in sql
-    assert sql.count("CREATE TABLE scholar.") == 31
-    assert sql.count("ENABLE ROW LEVEL SECURITY") == 31
+    assert sql.count("CREATE TABLE scholar.") == 32
+    assert sql.count("ENABLE ROW LEVEL SECURITY") == 32
     assert "REVOKE ALL ON SCHEMA scholar" in sql
     assert "REFERENCES auth.users" in sql
     assert "CREATE TABLE auth." not in sql
-    assert "DROP " not in sql
+    assert "DROP " not in sql.replace("DROP CONSTRAINT ck_roles_role", "")
     assert "extensions.vector_dims(embedding) = dimensions" in sql
     assert "INSERT INTO scholar.roles" in sql
     # Catalog inserts are allowed only inside the role-checked admin command.
@@ -285,3 +296,19 @@ def test_owner_checked_chat_writes_and_migration():
     down = StringIO()
     command.downgrade(migration_config(down), "0012_chat:0011_pyq", sql=True)
     assert "Refusing downgrade of active conversation history" in down.getvalue()
+
+
+def test_uploader_ddl_only_changes_intake() -> None:
+    output = StringIO()
+    command.upgrade(migration_config(output), "0012_chat:0013_uploader", sql=True)
+    sql = output.getvalue()
+    assert "VALUES ('uploader')" in sql
+    assert sql.count("ticket.created_by IS DISTINCT FROM actor") == 2
+    assert sql.count("IF actor IS NULL OR meta->>'document_id' IS NOT NULL") == 2
+    assert "CHECK (singleton)" in sql and "lower(u.email)=b.email" in sql
+    assert "r.role IN ('admin','reviewer')" in sql
+    assert "GRANT SELECT ON scholar.upload_receipts TO scholar_api" in sql
+    assert "v.uploaded_by=t.created_by" in sql
+    assert "GRANT INSERT" not in sql
+    assert "CREATE OR REPLACE FUNCTION scholar.write_catalog" not in sql
+    assert "CREATE OR REPLACE FUNCTION scholar.publish" not in sql
